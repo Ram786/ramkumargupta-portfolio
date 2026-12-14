@@ -28,8 +28,10 @@ export function buildHomeMetadata(): Metadata {
       images: [
         {
           url: imageUrl,
+          secureUrl: imageUrl,
           width: 1200,
           height: 630,
+          type: 'image/png',
           alt: SITE.seo.socialAlt,
         },
       ],
@@ -69,8 +71,10 @@ export function buildArticleMetadata(article: ArticleRecord): Metadata {
       images: [
         {
           url: imageUrl,
+          secureUrl: imageUrl,
           width: 1200,
           height: 630,
+          type: 'image/png',
           alt: article.seo.socialAlt,
         },
       ],

@@ -79,11 +79,12 @@ export const SITE = {
   // Keep null until a redacted, publication-safe public PDF is explicitly approved.
   approvedResumeUrl: null as string | null,
   seo: {
-    title: 'Ramkumar Gupta | Full-stack & distributed systems engineer',
+    title: 'Ramkumar Gupta — Full-Stack & Distributed Systems Engineer',
     description:
-      'Lead engineer working on financial reporting and commerce. Read engineering decisions and independent experiments in distributed systems and AI evaluation.',
-    socialImage: '/social/home.png',
-    socialAlt: 'Full-stack & distributed systems · Ramkumar Gupta · Lead Engineer',
+      'Engineering leadership, distributed systems, cloud architecture and applied AI. Explore selected engineering work, technical decisions and independent experiments.',
+    socialImage: '/og-image.png',
+    socialAlt:
+      'Ramkumar Gupta — Engineering systems that scale. Built to be trusted. Full-Stack, Distributed Systems and Applied AI.',
   },
 } as const;
 

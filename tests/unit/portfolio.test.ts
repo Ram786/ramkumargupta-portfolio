@@ -74,18 +74,36 @@ describe('Portfolio content integrity and confidentiality gates', () => {
     expect(canonicals.size).toBe(PUBLISHED_PATHS.length);
   });
 
-  it('has valid decoded 1200x630 PNG social previews for all published routes', () => {
+  it('has valid decoded 1200x630 PNG social previews under 500 KB for all published routes', () => {
     const images = [
       SITE.seo.socialImage,
       ...ALL_ARTICLES.map((a) => a.seo.socialImage),
     ];
 
+    expect(SITE.seo.socialImage).toBe('/og-image.png');
+
     for (const rel of images) {
       const filePath = path.join(ROOT, 'public', rel.replace(/^\//, ''));
       expect(fs.existsSync(filePath)).toBe(true);
+      const stat = fs.statSync(filePath);
+      expect(stat.size).toBeGreaterThan(1024);
+      expect(stat.size).toBeLessThan(500 * 1024);
       const dims = readPngDimensions(filePath);
       expect(dims).toEqual({ width: 1200, height: 630 });
     }
+
+    const homeMeta = buildHomeMetadata();
+    const ogImages = Array.isArray(homeMeta.openGraph?.images)
+      ? homeMeta.openGraph.images
+      : [];
+    expect(ogImages).toHaveLength(1);
+    expect(ogImages[0]).toMatchObject({
+      url: 'https://www.ramkg.dev/og-image.png',
+      secureUrl: 'https://www.ramkg.dev/og-image.png',
+      width: 1200,
+      height: 630,
+      type: 'image/png',
+    });
   });
 
   it('contains zero outdated resume files, placeholders, solicitation, or withheld claims in public source', () => {

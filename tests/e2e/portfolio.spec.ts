@@ -65,7 +65,11 @@ test.describe('Core routing, metadata, and error-free hydration', () => {
       const ogImage = await page
         .locator('meta[property="og:image"]')
         .getAttribute('content');
-      expect(ogImage).toMatch(/^https:\/\/www\.ramkg\.dev\/social\/.+\.png$/);
+      if (route === '/') {
+        expect(ogImage).toBe('https://www.ramkg.dev/og-image.png');
+      } else {
+        expect(ogImage).toMatch(/^https:\/\/www\.ramkg\.dev\/social\/.+\.png$/);
+      }
 
       // Verify JSON-LD parses cleanly
       const jsonLdText = await page
@@ -144,6 +148,89 @@ test.describe('Core routing, metadata, and error-free hydration', () => {
     // Old stale PDF must 404
     const stalePdf = await request.get('/Ramkumar_Gupta_Resume.pdf');
     expect(stalePdf.status()).toBe(404);
+  });
+
+  test('serves complete no-JS SSR Open Graph/Twitter metadata and accessible PNG banner to LinkedInBot', async ({
+    request,
+  }) => {
+    const linkedInHeaders = {
+      'user-agent':
+        'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)',
+    };
+
+    const htmlRes = await request.get('/', { headers: linkedInHeaders });
+    expect(htmlRes.status()).toBe(200);
+    expect(htmlRes.headers()['content-type']).toContain('text/html');
+    const html = await htmlRes.text();
+
+    const extractMeta = (attr: 'property' | 'name', key: string): string[] => {
+      const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
+      const matches: string[] = [];
+      for (const tag of tags) {
+        const keyRe = new RegExp(`${attr}=["']${key}["']`, 'i');
+        if (!keyRe.test(tag)) continue;
+        const contentMatch = tag.match(/content=["']([^"']*)["']/i);
+        if (contentMatch) matches.push(contentMatch[1]);
+      }
+      return matches;
+    };
+
+    const expectedTitle =
+      'Ramkumar Gupta — Full-Stack &amp; Distributed Systems Engineer';
+    const expectedDesc =
+      'Engineering leadership, distributed systems, cloud architecture and applied AI. Explore selected engineering work, technical decisions and independent experiments.';
+    const expectedImage = 'https://www.ramkg.dev/og-image.png';
+
+    const expectSingleMeta = (
+      attr: 'property' | 'name',
+      key: string,
+      expected?: string,
+    ) => {
+      const vals = extractMeta(attr, key);
+      expect(vals, `Expected exactly one <meta ${attr}="${key}">`).toHaveLength(1);
+      if (expected !== undefined) {
+        expect(vals[0]).toBe(expected);
+      } else {
+        expect(vals[0].length).toBeGreaterThan(0);
+      }
+      return vals[0];
+    };
+
+    expectSingleMeta('property', 'og:title', expectedTitle);
+    expectSingleMeta('property', 'og:description', expectedDesc);
+    expectSingleMeta('property', 'og:image', expectedImage);
+    expectSingleMeta('property', 'og:image:secure_url', expectedImage);
+    expectSingleMeta('property', 'og:image:width', '1200');
+    expectSingleMeta('property', 'og:image:height', '630');
+    expectSingleMeta('property', 'og:image:type', 'image/png');
+    expectSingleMeta('property', 'og:image:alt');
+    const ogUrl = expectSingleMeta('property', 'og:url');
+    expectSingleMeta('property', 'og:type', 'website');
+    expectSingleMeta('property', 'og:site_name', 'Ramkumar Gupta');
+
+    expectSingleMeta('name', 'twitter:card', 'summary_large_image');
+    expectSingleMeta('name', 'twitter:title', expectedTitle);
+    expectSingleMeta('name', 'twitter:description', expectedDesc);
+    expectSingleMeta('name', 'twitter:image', expectedImage);
+
+    // Canonical matches og:url without conflicting duplicates
+    const canonicalTags = html.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi) ?? [];
+    expect(canonicalTags).toHaveLength(1);
+    const canonicalHref = canonicalTags[0].match(/href=["']([^"']*)["']/i)?.[1];
+    expect(canonicalHref).toBe(ogUrl);
+
+    // Image endpoint returns HTTP 200 image/png without auth for LinkedInBot
+    const imgRes = await request.get('/og-image.png', {
+      headers: linkedInHeaders,
+    });
+    expect(imgRes.status()).toBe(200);
+    expect(imgRes.headers()['content-type']).toContain('image/png');
+    const buf = await imgRes.body();
+    expect(buf.length).toBeGreaterThan(1024);
+    expect(buf.length).toBeLessThan(500 * 1024);
+    expect(buf.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(buf.readUInt32BE(16)).toBe(1200);
+    expect(buf.readUInt32BE(20)).toBe(630);
   });
 });
 
