@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { CartonMark } from '@/components/CartonMark';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { NAV_ITEMS, SITE } from '@/content/portfolio';
 
 export function SiteHeader() {
   return (
     <header id="top">
-      <div className="wrap">
+      <div className="wrap header-bar">
         <Link className="brand" href="/">
           <CartonMark />
           <span>{SITE.name}</span>
@@ -17,6 +18,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
+        <ThemeToggle />
       </div>
     </header>
   );

@@ -273,3 +273,123 @@ test.describe('Responsive layout checks across all 9 required viewports', () => 
     }
   }
 });
+
+test.describe('Dark mode, system sync, persistence, and dark WCAG 2.2 AA', () => {
+  test('respects OS dark preference on first visit with zero flash and no console errors', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ colorScheme: 'dark' });
+    const page = await context.newPage();
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') consoleErrors.push(m.text());
+    });
+    page.on('pageerror', (e) => pageErrors.push(e.message));
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const initialTheme = await page.evaluate(
+      () => document.documentElement.dataset.theme,
+    );
+    expect(initialTheme).toBe('dark');
+
+    await page.waitForLoadState('networkidle');
+    const bg = await page.evaluate(
+      () => getComputedStyle(document.body).backgroundColor,
+    );
+    expect(bg).toBe('rgb(16, 24, 23)');
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    await context.close();
+  });
+
+  test('cycles System -> Dark -> Light -> System, persists across reloads/routes, and syncs OS changes', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ colorScheme: 'light' });
+    const page = await context.newPage();
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const toggle = page.locator('button.theme-toggle');
+    await expect(toggle).toContainText('Auto');
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.theme),
+    ).toBe('light');
+
+    // Live OS sync while in System (Auto) mode
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.documentElement.dataset.theme),
+      )
+      .toBe('dark');
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.documentElement.dataset.theme),
+      )
+      .toBe('light');
+
+    // Click 1: System (light) -> Dark
+    await toggle.click();
+    await expect(toggle).toContainText('Dark');
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.theme),
+    ).toBe('dark');
+
+    // Persists across route navigation and full reload
+    await page.goto('/lab/resolve-ai', { waitUntil: 'networkidle' });
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.theme),
+    ).toBe('dark');
+    await page.reload({ waitUntil: 'networkidle' });
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.theme),
+    ).toBe('dark');
+    await expect(toggle).toContainText('Dark');
+
+    // Click 2: Dark -> Light (keyboard Enter activation)
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toContainText('Light');
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.theme),
+    ).toBe('light');
+
+    // Explicit Light ignores OS dark changes
+    await page.emulateMedia({ colorScheme: 'dark' });
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.theme),
+    ).toBe('light');
+
+    // Click 3: Light -> System (now resolves dark because OS is dark)
+    await page.emulateMedia({ colorScheme: 'light' });
+    await toggle.click();
+    await expect(toggle).toContainText('Auto');
+    expect(
+      await page.evaluate(() => window.localStorage.getItem('ramkg-theme')),
+    ).toBeNull();
+
+    await context.close();
+  });
+
+  for (const route of ROUTES) {
+    test(`passes WCAG 2.2 AA axe-core scan in dark mode on ${route}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ colorScheme: 'dark' });
+      const page = await context.newPage();
+      await page.goto(route, { waitUntil: 'networkidle' });
+      expect(
+        await page.evaluate(() => document.documentElement.dataset.theme),
+      ).toBe('dark');
+
+      const axeResults = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(axeResults.violations).toEqual([]);
+      await context.close();
+    });
+  }
+});

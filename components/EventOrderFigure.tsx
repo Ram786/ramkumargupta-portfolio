@@ -12,15 +12,15 @@ function SolidCarton({ x, y }: { x: number; y: number }) {
   return (
     <g
       transform={`translate(${x} ${y}) scale(0.79)`}
-      stroke="#173b3b"
+      stroke="var(--carton-stroke)"
       strokeWidth="1.6"
       strokeLinejoin="round"
     >
-      <path fill="#c5e1d5" d="M-54-51 0-21 0 30 -54 0Z" />
-      <path fill="#72a89d" d="M0-21 54-51 54 0 0 30Z" />
-      <path fill="#fffdf5" d="M-54-51 0-81 54-51 0-21Z" />
+      <path fill="var(--carton-left)" d="M-54-51 0-21 0 30 -54 0Z" />
+      <path fill="var(--carton-right)" d="M0-21 54-51 54 0 0 30Z" />
+      <path fill="var(--carton-top)" d="M-54-51 0-81 54-51 0-21Z" />
       <path
-        fill="#f1b98f"
+        fill="var(--carton-tape)"
         stroke="none"
         d="M-33-64 L-20-71 35-41 23-34 Z M23-34 L35-41 35-20 23-13 Z"
       />
@@ -34,15 +34,15 @@ function GhostCarton({ x, y }: { x: number; y: number }) {
   return (
     <g
       transform={`translate(${x} ${y}) scale(0.79)`}
-      stroke="#a63b17"
+      stroke="var(--fig-ghost-stroke)"
       strokeWidth="1.6"
       strokeLinejoin="round"
       strokeDasharray="5 4"
-      opacity="0.82"
+      opacity="0.86"
     >
-      <path fill="#f8f6ef" d="M-54-51 0-21 0 30 -54 0Z" />
-      <path fill="#f8f6ef" d="M0-21 54-51 54 0 0 30Z" />
-      <path fill="#f8f6ef" d="M-54-51 0-81 54-51 0-21Z" />
+      <path fill="var(--fig-ghost-fill)" d="M-54-51 0-21 0 30 -54 0Z" />
+      <path fill="var(--fig-ghost-fill)" d="M0-21 54-51 54 0 0 30Z" />
+      <path fill="var(--fig-ghost-fill)" d="M-54-51 0-81 54-51 0-21Z" />
     </g>
   );
 }
@@ -138,18 +138,24 @@ export function EventOrderFigure({
             height="15"
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="7.5" cy="7.5" r="0.95" fill="#799b92" opacity="0.45" />
+            <circle
+              cx="7.5"
+              cy="7.5"
+              r="0.95"
+              fill="var(--fig-grid-dot)"
+              opacity="var(--fig-grid-opacity)"
+            />
           </pattern>
         </defs>
         <rect y="14" width="540" height="150" fill={`url(#${gridPatternId})`} />
-        <g stroke="#95b2a7" strokeWidth="1.2">
+        <g stroke="var(--fig-axis)" strokeWidth="1.2">
           <path d="M7 183H532l-8-5m8 5-8 5M90 156v28M270 156v28M450 156v28" />
         </g>
 
         <g className={`pic-step${step < 1 ? ' pic-step--inactive' : ''}`}>
           <SolidCarton x={90} y={126} />
           <SolidCarton x={90} y={85.7} />
-          <circle cx="90" cy="183" r="5" fill="#00675b" />
+          <circle cx="90" cy="183" r="5" fill="var(--fig-dot-accept)" />
         </g>
 
         <g className={`pic-step${step < 2 ? ' pic-step--inactive' : ''}`}>
@@ -159,15 +165,15 @@ export function EventOrderFigure({
             cx="270"
             cy="183"
             r="6"
-            fill="#f8f6ef"
-            stroke="#a63b17"
+            fill="var(--fig-dot-retry-fill)"
+            stroke="var(--fig-dot-retry-stroke)"
             strokeWidth="2"
           />
         </g>
 
         <g className={`pic-step${step < 3 ? ' pic-step--inactive' : ''}`}>
           <SolidCarton x={450} y={126} />
-          <circle cx="450" cy="183" r="5" fill="#00675b" />
+          <circle cx="450" cy="183" r="5" fill="var(--fig-dot-accept)" />
         </g>
       </svg>
 

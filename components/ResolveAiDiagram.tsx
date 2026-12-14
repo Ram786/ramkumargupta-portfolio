@@ -22,11 +22,11 @@ export function ResolveAiDiagram() {
             refY="3"
             orient="auto"
           >
-            <path fill="#00675b" d="M0 0 6 3 0 6z" />
+            <path fill="var(--diag-stroke)" d="M0 0 6 3 0 6z" />
           </marker>
         </defs>
         <g
-          stroke="#00675b"
+          stroke="var(--diag-stroke)"
           strokeWidth="1.5"
           markerEnd="url(#resolve-arrow-tip)"
         >
@@ -37,7 +37,7 @@ export function ResolveAiDiagram() {
           <path d="M170 239v18H78v21" />
           <path d="M170 239v18H262v21" />
         </g>
-        <g stroke="#00675b" fill="#e0ede7">
+        <g stroke="var(--diag-stroke)" fill="var(--diag-box-fill)">
           <rect x="65" y="4" width="210" height="40" />
           <rect x="65" y="69" width="210" height="40" />
           <rect x="65" y="134" width="210" height="40" />
@@ -47,8 +47,8 @@ export function ResolveAiDiagram() {
             y="278"
             width="146"
             height="40"
-            fill="#fff6ea"
-            stroke="#a63b17"
+            fill="var(--diag-abstain-fill)"
+            stroke="var(--diag-abstain-stroke)"
           />
           <rect x="189" y="278" width="146" height="40" />
         </g>

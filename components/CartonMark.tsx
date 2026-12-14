@@ -12,12 +12,16 @@ export function CartonMark({ className }: CartonMarkProps) {
       className={className}
       viewBox="-62 -91 124 131"
     >
-      <g stroke="#173b3b" strokeWidth="1.6" strokeLinejoin="round">
-        <path fill="#c5e1d5" d="M-54-51 0-21 0 30 -54 0Z" />
-        <path fill="#72a89d" d="M0-21 54-51 54 0 0 30Z" />
-        <path fill="#fffdf5" d="M-54-51 0-81 54-51 0-21Z" />
+      <g
+        stroke="var(--carton-stroke)"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      >
+        <path fill="var(--carton-left)" d="M-54-51 0-21 0 30 -54 0Z" />
+        <path fill="var(--carton-right)" d="M0-21 54-51 54 0 0 30Z" />
+        <path fill="var(--carton-top)" d="M-54-51 0-81 54-51 0-21Z" />
         <path
-          fill="#f1b98f"
+          fill="var(--carton-tape)"
           stroke="none"
           d="M-33-64 L-20-71 35-41 23-34 Z M23-34 L35-41 35-20 23-13 Z"
         />
