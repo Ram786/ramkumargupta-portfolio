@@ -1,12 +1,9 @@
-export default function sitemap() {
-  const base = 'https://your-domain.com';
-  return [
-    { url: `${base}/`, lastModified: new Date() },
-    { url: `${base}#projects`, lastModified: new Date() },
-    { url: `${base}#skills`, lastModified: new Date() },
-    { url: `${base}#metrics`, lastModified: new Date() },
-    { url: `${base}#oss`, lastModified: new Date() },
-    { url: `${base}#case-studies`, lastModified: new Date() },
-    { url: `${base}#contact`, lastModified: new Date() },
-  ];
+import type { MetadataRoute } from 'next';
+import { PUBLISHED_PATHS } from '@/content/portfolio';
+import { buildAbsoluteUrl } from '@/lib/seo';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return PUBLISHED_PATHS.map((path) => ({
+    url: buildAbsoluteUrl(path),
+  }));
 }
